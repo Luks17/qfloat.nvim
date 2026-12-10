@@ -71,6 +71,7 @@ Commands: `:QfloatToggle`, `:QfloatShow`, `:QfloatClose`. See
   debounce_ms = 25,
   preview_context = true,  -- preview Quicker valid=0 context entries
   highlight = true,
+  mouse_support = true,    -- mouse wheel over preview scrolls it
   keys = {
     scroll_down = '<C-f>',
     scroll_up = '<C-b>',
@@ -89,9 +90,9 @@ The built-in preview window options are `number = true`,
 ## Comparison with other plugins
 
 - [nvim-bqf](https://github.com/kevinhwang91/nvim-bqf): bqf is a full
-  quickfix overhaul (filtering, FZF mode, signs, mouse support,
-  history); qfloat keeps only the automatic floating preview. If you
-  need any of those features, use bqf instead.
+  quickfix overhaul (filtering, FZF mode, signs, history); qfloat
+  keeps only the automatic floating preview. If you need any of those
+  features, use bqf instead.
 
 - [qfpreview.nvim](https://github.com/r0nsha/qfpreview.nvim): unlike
   qfpreview, qfloat never touches the source buffer. qfpreview sets

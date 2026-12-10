@@ -101,6 +101,26 @@ local function apply_keys(bufnr)
     end
   end, 'qfloat: scroll preview up')
 
+  -- Mouse wheel (mouse_support): scroll the preview only while hovering
+  -- it; otherwise re-feed the key unmapped so the window under the mouse
+  -- scrolls natively.
+  local function map_mouse(lhs, direction, desc)
+    vim.keymap.set('n', lhs, function()
+      local win = vim.api.nvim_get_current_win()
+      if list.is_list_win(win) and preview.mouse_scroll(win, direction) then
+        return
+      end
+      local keys = vim.api.nvim_replace_termcodes(lhs, true, false, true)
+      vim.api.nvim_feedkeys(keys, 'n', false)
+    end, { buffer = bufnr, silent = true, desc = desc })
+    applied[#applied + 1] = lhs
+  end
+
+  if cfg.mouse_support ~= false then
+    map_mouse('<ScrollWheelDown>', 1, 'qfloat: scroll preview down (mouse)')
+    map_mouse('<ScrollWheelUp>', -1, 'qfloat: scroll preview up (mouse)')
+  end
+
   map('toggle', function()
     M.toggle()
   end, 'qfloat: toggle preview')

@@ -468,6 +468,52 @@ function M.schedule(win)
   end
 end
 
+local function mousescroll_steps()
+  -- 'mousescroll' ver count; omitted means the default of 3, 0 disables.
+  return tonumber((vim.o.mousescroll or ''):match('ver:(%d+)')) or 3
+end
+
+-- Scroll the preview view by 'mousescroll' steps when the mouse pointer is
+-- over the preview float. The float is not focusable, so mouse hit-testing
+-- reports the window underneath it; the hover test therefore uses screen
+-- geometry instead of getmousepos().winid. Returns false when the pointer
+-- is not over the preview, so callers can fall back to native behaviour.
+-- screenrow/screencol are 1-based and default to the current mouse position.
+function M.mouse_scroll(win, direction, screenrow, screencol)
+  win = win or vim.api.nvim_get_current_win()
+  local s = states[win]
+  if not s or not s.preview_win or not vim.api.nvim_win_is_valid(s.preview_win) then
+    return false
+  end
+  local preview_win = s.preview_win
+  if screenrow == nil or screencol == nil then
+    local mp = vim.fn.getmousepos()
+    screenrow, screencol = mp.screenrow, mp.screencol
+  end
+  local prow, pcol = unpack(vim.fn.win_screenpos(preview_win))
+  local ph = vim.api.nvim_win_get_height(preview_win)
+  local pw = vim.api.nvim_win_get_width(preview_win)
+  local _, brows, bcols = border_info(config.get())
+  local brow, bcol = math.floor(brows / 2), math.floor(bcols / 2)
+  if screenrow < prow - brow or screenrow >= prow + ph + brow
+    or screencol < pcol - bcol or screencol >= pcol + pw + bcol then
+    return false
+  end
+  local steps = mousescroll_steps()
+  if steps <= 0 then
+    return true
+  end
+  local delta = steps * (direction < 0 and -1 or 1)
+  local ok = pcall(vim.api.nvim_win_call, preview_win, function()
+    local view = vim.fn.winsaveview()
+    local line_count = vim.api.nvim_buf_line_count(vim.api.nvim_get_current_buf())
+    local max_top = math.max(1, line_count - ph + 1)
+    view.topline = clamp(view.topline + delta, 1, max_top)
+    vim.fn.winrestview(view)
+  end)
+  return ok
+end
+
 function M.scroll(win, direction)
   win = win or vim.api.nvim_get_current_win()
   local s = states[win]

@@ -13,6 +13,7 @@ M.defaults = {
   debounce_ms = 25,
   preview_context = true,
   highlight = true,
+  mouse_support = true,
   keys = {
     scroll_down = '<C-f>',
     scroll_up = '<C-b>',
@@ -83,11 +84,15 @@ local function validate(o)
   if not is_bool(o.highlight) then
     return false, 'highlight must be a boolean'
   end
+  if not is_bool(o.mouse_support) then
+    return false, 'mouse_support must be a boolean'
+  end
   if o.keys ~= nil then
     if type(o.keys) ~= 'table' then
       return false, 'keys must be a table'
     end
-    for _, name in ipairs({ 'scroll_down', 'scroll_up', 'toggle', 'close' }) do
+    local key_names = { 'scroll_down', 'scroll_up', 'toggle', 'close' }
+    for _, name in ipairs(key_names) do
       local v = o.keys[name]
       if v ~= nil and v ~= false and type(v) ~= 'string' then
         return false, ('keys.%s must be a string or false'):format(name)

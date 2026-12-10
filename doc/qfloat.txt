@@ -37,6 +37,7 @@ Defaults: >
     debounce_ms = 25,
     preview_context = true,  -- preview valid=0 context entries
     highlight = true,
+    mouse_support = true,    -- wheel over preview scrolls it (if 'mouse')
     keys = {
       scroll_down = '<C-f>', -- scroll preview down (buflocal, in list)
       scroll_up = '<C-b>',   -- scroll preview up (buflocal, in list)
@@ -56,7 +57,10 @@ with `win_options`.
 The preview is not focused, reuses one float per list window, is centred on
 the entry line (`zz`), optionally highlights the entry range, and closes
 when the list window is left/closed. The actual source buffer is displayed
-in the float; its options/highlighting are never mutated.
+in the float; its options/highlighting are never mutated. The mouse wheel
+scrolls the preview while hovering it, by the `'mousescroll'` step count;
+over any other window it keeps its native behaviour. Set
+`mouse_support = false` to disable mouse scrolling entirely.
 
 COMMANDS                                                     *qfloat-commands*
 
@@ -74,8 +78,8 @@ setup({opts})   Apply configuration, register autocmds (idempotently) and
 
 COMPARISON                                            *qfloat-comparison*
 
-nvim-bqf is a full quickfix overhaul (filtering, FZF mode, signs, mouse
-support, history); qfloat keeps only its automatic floating preview.
+nvim-bqf is a full quickfix overhaul (filtering, FZF mode, signs,
+history); qfloat keeps only its automatic floating preview.
 Unlike qfpreview.nvim, qfloat never mutates the source buffer (no
 `buftype` changes, no LSP detachment or diagnostic toggling) and supports
 location lists. Unlike qfpeek.nvim's manual `K` peek, which closes on the

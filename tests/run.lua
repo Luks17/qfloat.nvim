@@ -209,6 +209,30 @@ wait_for(function()
 end, 'preview after setup()')
 local pwin2 = preview_win()
 ok(pwin2 ~= nil and vim.api.nvim_win_get_height(pwin2) == 6, 'setup() height honored')
+
+-- Mouse wheel over the preview scrolls its view by 'mousescroll' steps;
+-- a pointer position outside the float is not handled.
+vim.opt.mousescroll = 'ver:2,hor:1'
+if pwin2 then
+  local function topline(w)
+    return vim.api.nvim_win_call(w, function()
+      return vim.fn.winsaveview().topline
+    end)
+  end
+  local qwin = vim.api.nvim_get_current_win()
+  local prow, pcol = unpack(vim.fn.win_screenpos(pwin2))
+  local before = topline(pwin2)
+  local handled = require('qfloat.preview').mouse_scroll(qwin, 1, prow, pcol)
+  ok(handled and topline(pwin2) == before + 2, 'mouse_scroll over preview scrolls view')
+  local below = prow + vim.api.nvim_win_get_height(pwin2) + 5
+  ok(not require('qfloat.preview').mouse_scroll(qwin, 1, below, pcol), 'mouse_scroll outside preview not handled')
+end
+
+-- mouse_support=false unmaps the wheel keys (native behaviour).
+ok(require('qfloat').setup({ mouse_support = false }), 'setup mouse_support=false')
+ok(vim.fn.maparg('<ScrollWheelDown>', 'n', false, true).lhs == nil, 'wheel unmapped when mouse_support=false')
+require('qfloat').setup({ mouse_support = true })
+ok(vim.fn.maparg('<ScrollWheelDown>', 'n', false, true).lhs ~= nil, 'wheel mapped when mouse_support=true')
 close_lists()
 
 print(('failures: %d'):format(failures))
