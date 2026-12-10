@@ -5,7 +5,7 @@ location-list entry under the cursor in an automatic floating preview window.
 It pairs well with [quicker.nvim](https://github.com/stevearc/quicker.nvim),
 including Quicker's expanded context view.
 
-<!-- screenshot/GIF placeholder -->
+<img width="1651" height="1034" alt="qfloat" src="https://github.com/user-attachments/assets/7c1a6016-7676-41cc-b143-ee86f5300e4c" />
 
 ## Requirements
 
