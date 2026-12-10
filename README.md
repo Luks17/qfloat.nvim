@@ -15,28 +15,26 @@ including Quicker's expanded context view.
 - Horizontal quickfix/location-list windows. Vertical list windows are not
   supported yet and simply no-op.
 
-## Usage
+## Installation
 
-It lazy-loads automatically: no setup call is required. With Quicker, just
-keep your existing Quicker setup and keymaps:
+With Neovim's built-in `vim.pack`:
 
 ```lua
--- e.g. in your config, with any plugin manager
 vim.pack.add({
-  { src = 'https://github.com/stevearc/quicker.nvim' }, -- example only
-  -- plus qfloat.nvim itself, however you normally add plugins
+  'https://github.com/Luks17/qfloat.nvim',
 })
 ```
+
+No lazy-loading or setup call is needed, the plugin loads itself on
+demand.
+
+## Usage
 
 Move through quickfix entries with `grr` (or `:copen` / `:lopen`); the entry
 under the cursor is previewed in a floating window above (or below, for a
 top list) the list. The preview shows the actual source buffer, so native
 Tree-sitter, semantic-token and diagnostic highlighting behave exactly as in
 the source window.
-
-Lazy-loading: `plugin/qfloat.lua` only defines command stubs, and
-`ftplugin/qf.lua` loads the real module the first time a quickfix or
-location-list buffer appears. Nothing heavy loads at startup.
 
 ## Configuration
 
@@ -49,10 +47,18 @@ vim.g.qfloat = {
 ```
 
 or call `setup()` (before or after the first quickfix buffer appears; it
-deep-merges with `vim.g.qfloat`):
+deep-merges with `vim.g.qfloat`).
+
+Every key can be disabled with `false`. `should_preview` is the escape hatch
+for large files or unwanted buffers.
+
+Commands: `:QfloatToggle`, `:QfloatShow`, `:QfloatClose`. See
+`:help qfloat` for full documentation.
+
+### Default settings
 
 ```lua
-require('qfloat').setup({
+{
   enabled = true,          -- master enable flag
   auto = true,             -- automatic preview on cursor movement
   height = 15,             -- number or 'fill'
@@ -72,20 +78,33 @@ require('qfloat').setup({
     close = false,
   },
   should_preview = nil,    -- fun(bufnr, item, winid): boolean
-  win_options = {},
-})
+  win_options = {},        -- merged over built-in window options
+}
 ```
 
-Every key can be disabled with `false`. `should_preview` is the escape hatch
-for large files or unwanted buffers.
+The built-in preview window options are `number = true`,
+`cursorline = true`, `wrap = false`, `foldenable = false`, and
+`scrolloff = 5`; `win_options` overrides individual entries.
 
-Commands: `:QfloatToggle`, `:QfloatShow`, `:QfloatClose`.
+## Comparison with other plugins
 
-## Non-goals
+- [nvim-bqf](https://github.com/kevinhwang91/nvim-bqf): bqf is a full
+  quickfix overhaul (filtering, FZF mode, signs, mouse support,
+  history); qfloat keeps only the automatic floating preview. If you
+  need any of those features, use bqf instead.
 
-qfloat intentionally replaces only the floating-preview part of `nvim-bqf`.
-It does not provide filtering, FZF integration, signs, mouse handling, or
-quickfix history. See `:help qfloat` for full documentation.
+- [qfpreview.nvim](https://github.com/r0nsha/qfpreview.nvim): unlike
+  qfpreview, qfloat never touches the source buffer. qfpreview sets
+  `buftype = "nowrite"` on it, can detach LSP clients or toggle
+  diagnostics on it, and only reads the global quickfix list. qfloat
+  displays the actual buffer as-is, so highlighting behaves normally,
+  and it supports location lists too.
+
+- [qfpeek.nvim](https://github.com/brianhuster/qfpeek.nvim): qfloat
+  preserves nvim-bqf's workflow: the preview follows the cursor
+  automatically as you move through entries. In qfpeek, by contrast,
+  the preview must be opened manually with `K` or `:QfPeek`, and it
+  closes as soon as you move the cursor.
 
 ## License
 

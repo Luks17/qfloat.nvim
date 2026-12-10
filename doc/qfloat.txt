@@ -3,18 +3,15 @@
 qfloat.nvim ~
 
 A lightweight plugin that shows the quickfix/location-list entry under the
-cursor in an automatic floating preview window. It replaces only the
-floating-preview part of nvim-bqf and works alongside quicker.nvim,
-including Quicker's expanded context view.
+cursor in an automatic floating preview window. It works alongside
+quicker.nvim, including Quicker's expanded context view.
 
 Requirements: Neovim 0.12.x or 0.13.x (rolling latest-two-minors policy).
 Horizontal quickfix/location-list windows only; vertical list windows
 no-op.
 
-Lazy-loading: nothing heavy loads at startup. `plugin/qfloat.lua` only
-defines command stubs and `ftplugin/qf.lua` loads the real module the
-first time a quickfix/location-list buffer appears. No setup call is
-required.
+Nothing loads at startup and no setup call is required: the module loads
+on the first quickfix/location-list buffer.
 
 CONFIGURATION                                            *qfloat-configuration*
 
@@ -75,7 +72,13 @@ setup({opts})   Apply configuration, register autocmds (idempotently) and
                 success, false on unsupported Neovim version or invalid
                 configuration.
 
-Non-goals: BQF-style filtering/FZF, signs, mouse handling, quickfix
-history, vertical-list geometry.
+COMPARISON                                            *qfloat-comparison*
+
+nvim-bqf is a full quickfix overhaul (filtering, FZF mode, signs, mouse
+support, history); qfloat keeps only its automatic floating preview.
+Unlike qfpreview.nvim, qfloat never mutates the source buffer (no
+`buftype` changes, no LSP detachment or diagnostic toggling) and supports
+location lists. Unlike qfpeek.nvim's manual `K` peek, which closes on the
+next cursor movement, qfloat's preview follows the cursor automatically.
 
  vim:tw=78:ts=8:ft=help:norl:

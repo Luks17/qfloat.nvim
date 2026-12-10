@@ -1,5 +1,6 @@
 qfloat	qfloat.txt	/*qfloat*
 qfloat-commands	qfloat.txt	/*qfloat-commands*
+qfloat-comparison	qfloat.txt	/*qfloat-comparison*
 qfloat-configuration	qfloat.txt	/*qfloat-configuration*
 qfloat-setup()	qfloat.txt	/*qfloat-setup()*
 qfloat.nvim	qfloat.txt	/*qfloat.nvim*
