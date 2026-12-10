@@ -1,0 +1,21 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        neovim: [v0.12.7, v0.13.0]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Neovim ${{ matrix.neovim }}
+        run: |
+          curl -fsSL "https://github.com/neovim/neovim/releases/download/${{ matrix.neovim }}/nvim-linux-x86_64.tar.gz" -o /tmp/nvim.tar.gz
+          tar -xzf /tmp/nvim.tar.gz -C /tmp
+      - name: Run tests
+        run: NVIM_BIN=/tmp/nvim-linux-x86_64/bin/nvim make test

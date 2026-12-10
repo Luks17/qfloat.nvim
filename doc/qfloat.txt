@@ -1,0 +1,81 @@
+*qfloat.nvim* *qfloat*
+
+qfloat.nvim ~
+
+A lightweight plugin that shows the quickfix/location-list entry under the
+cursor in an automatic floating preview window. It replaces only the
+floating-preview part of nvim-bqf and works alongside quicker.nvim,
+including Quicker's expanded context view.
+
+Requirements: Neovim 0.12.x or 0.13.x (rolling latest-two-minors policy).
+Horizontal quickfix/location-list windows only; vertical list windows
+no-op.
+
+Lazy-loading: nothing heavy loads at startup. `plugin/qfloat.lua` only
+defines command stubs and `ftplugin/qf.lua` loads the real module the
+first time a quickfix/location-list buffer appears. No setup call is
+required.
+
+CONFIGURATION                                            *qfloat-configuration*
+
+Set `vim.g.qfloat` before any quickfix window opens, or call |qfloat.setup()|:
+
+  require('qfloat').setup({ height = 20 })
+
+setup() deep-merges with `vim.g.qfloat` and may be called before or after
+the first quickfix buffer appears.
+
+Defaults: >
+
+  {
+    enabled = true,          -- master enable flag
+    auto = true,             -- automatic preview on cursor movement
+    height = 15,             -- number or 'fill'
+    width = 'list',          -- 'list' or fixed number of columns
+    border = nil,            -- nil = vim.o.winborder, else e.g. 'rounded'
+    position = 'auto',       -- 'auto' | 'above' | 'below'
+    winblend = 0,
+    show_title = true,
+    title_pos = 'left',
+    debounce_ms = 25,
+    preview_context = true,  -- preview valid=0 context entries
+    highlight = true,
+    keys = {
+      scroll_down = '<C-f>', -- scroll preview down (buflocal, in list)
+      scroll_up = '<C-b>',   -- scroll preview up (buflocal, in list)
+      toggle = 'zp',         -- toggle preview (buflocal, in list)
+      close = false,         -- close preview (buflocal, in list)
+    },
+    should_preview = nil,    -- fun(bufnr, item, winid): boolean
+    win_options = {},        -- merged over preview win_options defaults
+  }
+<
+
+Every key can be disabled with `false`. Preview window-local options default
+to `{ number = true, relativenumber = false, cursorline = true,
+wrap = false, foldenable = false, scrolloff = 5 }` and can be overridden
+with `win_options`.
+
+The preview is not focused, reuses one float per list window, is centred on
+the entry line (`zz`), optionally highlights the entry range, and closes
+when the list window is left/closed. The actual source buffer is displayed
+in the float; its options/highlighting are never mutated.
+
+COMMANDS                                                     *qfloat-commands*
+
+:QfloatToggle   Toggle automatic preview for the session; if called from a
+                list window, force a refresh when re-enabling.
+:QfloatShow     Show/refresh the preview for the entry under the cursor.
+:QfloatClose    Close the active preview.
+
+FUNCTIONS                                                   *qfloat-setup()*
+
+setup({opts})   Apply configuration, register autocmds (idempotently) and
+                (re)attach existing quickfix buffers. Returns true on
+                success, false on unsupported Neovim version or invalid
+                configuration.
+
+Non-goals: BQF-style filtering/FZF, signs, mouse handling, quickfix
+history, vertical-list geometry.
+
+ vim:tw=78:ts=8:ft=help:norl:
